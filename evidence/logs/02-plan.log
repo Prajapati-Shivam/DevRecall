@@ -1,0 +1,6 @@
+PASS All 14 Stage 1 IDs mapped in implementation plan
+PASS Original Stage 2 prompt matches guide
+PASS Relative links and code fences across six Markdown files
+PASS Two JSON examples parse, shared scope, SHA shapes and matched count agree
+PASS America/New_York 2026-03-08T05:00Z 2026-03-09T04:00Z 23 hours, start, last instant and exclusive end
+PASS America/New_York 2026-11-01T04:00Z 2026-11-02T05:00Z 25 hours, start, last instant and exclusive end

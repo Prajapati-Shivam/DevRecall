@@ -4,7 +4,8 @@ Each lifecycle stage gets its own record. The record includes the original promp
 
 | Stage | Record |
 | --- | --- |
-| 1. Understand | [Stage evidence](01-understand.md) · [Requirements](../docs/01-understand.md) |
+| 1. Understand | [Stage evidence](01-understand.md) · [Requirements](../docs/01-understand.md) · `751e50f` |
+| 2. Plan | [Stage evidence](02-plan.md) · [Architecture](../docs/02-architecture.md) · [Implementation plan](../docs/implementation-plan.md) |
 
 ## Collecting artifacts
 
