@@ -1,0 +1,17 @@
+npm.cmd run lint — exit 0 on rerun
+npm.cmd run typecheck — exit 0
+npm.cmd test — exit 0
+Test Files  1 passed (1)
+Tests  2 passed (2)
+npm.cmd run build — exit 0 on final build
+Next.js 16.5.3 (webpack)
+✓ Compiled successfully in 21.7s
+Finished TypeScript in 9.0s
+✓ Generating static pages using 3 workers (4/4) in 1327ms
+Route (app)
+○ /
+○ /_not-found
+ƒ /api/activity
+node .local/build-run.cjs — exit 0 on corrected Playwright run
+PASS route rejects invalid input
+PASS Chrome screenshot, offline search/note/standup edit/weekly/CSV, 360px layout, persistence and clear
