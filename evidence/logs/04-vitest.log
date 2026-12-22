@@ -1,0 +1,13 @@
+Sanitized output excerpt
+Command: npm.cmd test
+Exit status: 1
+
+RUN v4.1.12
+FAIL tests/github.test.ts > GitHub adapter > aligns headerless secondary rate limiting with the retry guidance
+AssertionError: expected Error: branch_unavailable to match object { status: 429, …(2) }
+Expected: { status: 429, code: "rate_limit", retryAfterSeconds: 60 }
+Received: ImportError { status: 404, code: "branch_unavailable", retryAfterSeconds: undefined }
+
+Test Files  1 failed | 3 passed (4)
+Tests  1 failed | 59 passed (60)
+Duration  5.62s

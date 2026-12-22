@@ -1,0 +1,6 @@
+Sanitized output excerpt
+Command: node .local/test-live.cjs
+Exit status: 0
+
+Live scope: Prajapati-Shivam/DevRecall, branch main, author Prajapati-Shivam, 2026-12-16 through 2026-12-22 UTC
+PASS live route HTTP 200, coverage complete, pages 1, matches 4, unlinked 0, reasons none

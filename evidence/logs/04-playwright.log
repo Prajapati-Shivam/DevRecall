@@ -1,0 +1,28 @@
+Sanitized output excerpt
+Command: npm.cmd run test:e2e
+Environment: PLAYWRIGHT_CHANNEL=chrome, NEXT_TELEMETRY_DISABLED=1
+Exit status: 1
+
+Running 8 tests using 1 worker
+ok 1 keyboard and offline demo workflow at 360 px (4.5s)
+ok 2 local notes survive reload, edit, delete and clear (4.7s)
+ok 3 edits survive reload and canceled regeneration, and all downloads match preview (6.3s)
+ok 4 malformed stored state preserves recovery instructions and allows reset (2.9s)
+ok 5 public imports show loading, partial coverage, safe sources and distinct shared SHAs (4.4s)
+ok 6 shows unavailable and empty coverage separately (1.9s)
+x  7 inspecting a demo source leaves unsaved report text out of the draft (6.9s)
+x  8 failed import coverage belongs to the requesting author only (8.7s)
+
+7. After reload, expect(locator).toHaveValue(expected) failed
+Expected: "feat(export): add a clean Markdown download"
+Received: "Pending wording for the fictional review."
+
+8. expect(locator).toBeVisible() failed
+Locator: getByText(/unqueried · import this scope/)
+Expected: visible
+Error: element(s) not found
+Failure snapshot: GitHub author "another-writer"
+Failure snapshot: feature/export · unavailable · The import timed out. Try a shorter period.
+
+2 failed
+6 passed (55.2s)

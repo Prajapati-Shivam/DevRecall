@@ -1,0 +1,16 @@
+Sanitized build and compiler results
+
+npm.cmd run lint: exit 0
+npm.cmd run typecheck: exit 0 after build
+Initial concurrent typecheck: exit 1, TS6053 for generated .next/types files being rebuilt.
+npm.cmd run build with NEXT_TELEMETRY_DISABLED=1: exit 0
+
+Next.js 16.5.3 (webpack)
+✓ Compiled successfully in 12.0s
+Finished TypeScript in 11.3s
+✓ Generating static pages using 3 workers (4/4) in 1132ms
+
+Route (app)
+○ /
+○ /_not-found
+ƒ /api/activity
