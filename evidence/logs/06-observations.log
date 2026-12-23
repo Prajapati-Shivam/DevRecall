@@ -1,0 +1,33 @@
+Stage 6 · c6ea262 · synthetic diagnostic output
+Each command completed. The observations below include product failures.
+See docs/06-code-review.md for steps and expected results.
+
+node --input-type=module (stdin, Vite module checks with mocked GitHub)
+Exit status 0
+repeated final page {"state":"complete","reasons":[],"pages":2,"matched":1,"unmatched":0,"invalid":0}
+distinct final page {"state":"complete","reasons":[],"pages":2,"matched":2,"unmatched":0,"invalid":0}
+constructed inconsistent v1 snapshot accepted: - [Git commit] fix: label · 45 min (user-entered) — https://github.com/example/lantern/commit/0000000000000000000000000000000000000001
+
+node --input-type=module (stdin, local production server, isolated Playwright Chrome, mocked imports)
+Exit status 0
+▲ Next.js 16.5.3
+- Local:         http://127.0.0.1:3176
+- Network:       http://127.0.0.1:3176
+✓ Ready in 968ms
+✓ Running next.config.ts took 104ms
+Clearing tab: key removed = true search after clear = Cedar reference
+Other tab after clear: exported prior edit = true
+Quota: edit in preview before regenerating = true
+Quota: edit in preview after confirmed replacement also fails to save = false stored edit = null
+Daily scope: lantern / main @ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa — partial · page limit
+lantern / main — unavailable · The import timed out. Try a shorter period.
+Wider week: Weekly progress
+2026-03-02 to 2026-03-08 · UTC · demo-writer · Week starts Monday
+
+Coverage
+lantern / main — unqueried · import this scope
+lantern / main — unqueried · import this scope
+
+lantern · 2026-03-08
+- [Git commit] fix: revise fictional heading — https://github.com/fictional-lab/lantern/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+After removal and re-add: main · partial · page limit · aaaaaaa total HTTP import requests = 2

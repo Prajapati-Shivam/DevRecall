@@ -1,0 +1,105 @@
+Stage 6 · c6ea262 · workspace path removed
+
+npm.cmd run lint
+Exit status 0
+> devrecall@0.1.0 lint
+> eslint .
+
+npm.cmd test
+Exit status 0
+> devrecall@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 [workspace]
+
+
+ Test Files  4 passed (4)
+      Tests  64 passed (64)
+   Start at  16:33:52
+   Duration  7.78s (transform 1.15s, setup 0ms, import 6.78s, tests 1.40s, environment 1ms)
+
+$env:NEXT_TELEMETRY_DISABLED='1'; npm.cmd run build
+Exit status 0
+> devrecall@0.1.0 build
+> next build --webpack
+
+▲ Next.js 16.5.3 (webpack)
+✓ Running next.config.ts took 315ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 6.9s
+  Running TypeScript ...
+  Finished TypeScript in 6.7s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/4) ...
+  Generating static pages using 3 workers (1/4)
+  Generating static pages using 3 workers (2/4)
+  Generating static pages using 3 workers (3/4)
+✓ Generating static pages using 3 workers (4/4) in 1194ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+└ ƒ /api/activity
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+npm.cmd run typecheck
+Exit status 0
+> devrecall@0.1.0 typecheck
+> tsc --noEmit
+
+$env:PLAYWRIGHT_CHANNEL='chrome'; $env:NEXT_TELEMETRY_DISABLED='1'; npm.cmd run test:e2e
+Exit status 0
+> devrecall@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:1620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:22964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\e2e\workspace.spec.ts:63:1 › keyboard and offline demo workflow at 360 px (5.7s)
+  ok  2 tests\e2e\workspace.spec.ts:105:1 › local notes survive reload, edit, delete and clear (6.6s)
+  ok  3 tests\e2e\workspace.spec.ts:140:1 › edits survive reload and canceled regeneration, and all downloads match preview (5.5s)
+  ok  4 tests\e2e\workspace.spec.ts:176:1 › malformed stored state preserves recovery instructions and allows reset (2.0s)
+  ok  5 tests\e2e\workspace.spec.ts:189:1 › public imports show loading, partial coverage, safe sources and distinct shared SHAs (5.8s)
+  ok  6 tests\e2e\workspace.spec.ts:246:1 › shows unavailable and empty coverage separately (2.5s)
+  ok  7 tests\e2e\workspace.spec.ts:265:1 › inspecting a demo source leaves unsaved report text out of the draft (2.5s)
+  ok  8 tests\e2e\workspace.spec.ts:284:1 › inspecting a local note keeps the saved edit and the pending text separate (3.0s)
+  ok  9 tests\e2e\workspace.spec.ts:304:1 › failed import coverage belongs to the requesting author only (3.2s)
+  ok 10 tests\e2e\workspace.spec.ts:326:1 › network failure applies only to the failed branch, timezone and date range (2.7s)
+
+  10 passed (52.6s)
+
+npm.cmd audit --json
+Exit status 0
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {},
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 99,
+      "dev": 433,
+      "optional": 117,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 580
+    }
+  }
+}
