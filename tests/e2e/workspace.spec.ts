@@ -348,3 +348,155 @@ test("network failure applies only to the failed branch, timezone and date range
   await page.getByRole("button", { name: "Save scope" }).click()
   await expect(coverage).toContainText("unqueried")
 })
+
+test("R1 clearing data resets both tabs, open editors and private filters", async ({ page, context }, info) => {
+  await page.goto("/")
+  await openView(page, "Reports")
+  await page.getByRole("button", { name: "Generate draft" }).click()
+  await expect(page.locator(".status")).toHaveText(saved)
+  const entry = page.locator(".entry").first()
+  await entry.getByRole("textbox").fill(editedNote)
+  await entry.getByRole("button", { name: "Save edit" }).click()
+  await expect.poll(() => page.evaluate(key => localStorage.getItem(key), storageKey)).toContain(editedNote)
+
+  const peer = await context.newPage()
+  await peer.goto("/")
+  await openView(peer, "Reports")
+  await peer.locator(".preview-label select").selectOption("txt")
+  await expect(peer.locator(".preview")).toContainText(editedNote)
+  await peer.getByRole("button", { name: "Local note" }).first().click()
+  await peer.getByRole("dialog").getByRole("textbox", { name: "Note", exact: true }).fill("Temporary note")
+  await openView(page, "Timeline")
+  await page.getByLabel("Search activity").fill("Private filter")
+  await page.evaluate(() => localStorage.setItem("unrelated", "keep"))
+  await openView(page, "Settings")
+  page.once("dialog", dialog => dialog.accept())
+  await page.getByRole("button", { name: "Clear local data" }).click()
+  await expect(page.locator(".status")).toHaveText("Local data cleared.")
+  await expect(peer.getByRole("dialog")).toHaveCount(0)
+  for (const tab of [page, peer]) {
+    await expect(tab.getByLabel("Search activity")).toHaveValue("")
+    await expect(tab.locator("body")).not.toContainText(editedNote)
+    await openView(tab, "Reports")
+    await expect(tab.locator(".entry, .preview")).toHaveCount(0)
+    await expect(tab.getByRole("button", { name: /Download|Copy plain text/ })).toHaveCount(0)
+    expect(await tab.evaluate(key => localStorage.getItem(key), storageKey)).toBeNull()
+    expect(await tab.evaluate(() => localStorage.getItem("unrelated"))).toBe("keep")
+  }
+  await capture(peer, info, "06-cleared-peer")
+})
+
+test("R2 timeline and reports require an import covering the requested period", async ({ page }) => {
+  await page.goto("/")
+  await selectPublicProject(page)
+  const result = browserImport()
+  result.scope.start = "2026-03-07"
+  await page.route("**/api/activity", route => route.fulfill({ json: result }))
+  async function setDates(start: string, end: string) {
+    await page.getByLabel("Start date").fill(start)
+    await page.getByLabel("End date").fill(end)
+    await page.getByRole("button", { name: "Save scope" }).click()
+    await expect.poll(() => page.evaluate(key => {
+      const scope = JSON.parse(localStorage.getItem(key)!).public
+      return [scope.start, scope.end]
+    }, storageKey)).toEqual([start, end])
+  }
+  await setDates(result.scope.start, selected.end)
+  await page.getByRole("button", { name: "Import saved scope" }).click()
+  await expect(page.locator(".status")).toContainText("Import finished")
+  await openView(page, "Timeline")
+  await expect(page.getByText(fixtureSubject)).toBeVisible()
+  await addNote(page, "fictional-lab/lantern", "Fictional scope check")
+  await openView(page, "Reports")
+  await page.getByRole("button", { name: "Generate draft" }).click()
+  await expect(page.locator(".status")).toHaveText(saved)
+  const preview = page.locator(".preview")
+  for (const format of ["md", "txt", "csv"]) {
+    await page.locator(".preview-label select").selectOption(format)
+    await expect(preview).toContainText("unqueried")
+    await expect(preview).toContainText("Fictional scope check")
+    await expect(preview).not.toContainText(fixtureSha(1))
+  }
+  await openView(page, "Projects")
+  await setDates(selected.start, "2026-03-09")
+  await openView(page, "Timeline")
+  await expect(page.locator(".coverage")).toContainText("unqueried")
+  await expect(page.getByText(fixtureSubject)).toHaveCount(0)
+  await expect(page.getByText("Fictional scope check")).toBeVisible()
+
+  // A narrower report can still use the original snapshot independently of the timeline.
+  await openView(page, "Reports")
+  await reportBuilder(page).getByRole("combobox").first().selectOption("Daily standup")
+  await page.getByLabel("Reporting date").fill(selected.start)
+  page.once("dialog", dialog => dialog.accept())
+  await page.getByRole("button", { name: "Generate draft" }).click()
+  for (const format of ["md", "txt", "csv"]) {
+    await page.locator(".preview-label select").selectOption(format)
+    await expect(preview).toContainText("partial · page limit")
+    await expect(preview).toContainText(fixtureSha(1))
+    await expect(preview).toContainText(result.scope.head!)
+  }
+})
+
+test("R2 re-adding a removed repository requires a fresh import", async ({ page }) => {
+  await page.goto("/")
+  await selectPublicProject(page)
+  await page.route("**/api/activity", route => route.fulfill({ json: browserImport() }))
+  await page.getByRole("button", { name: "Import saved scope" }).click()
+  await expect(page.locator(".status")).toContainText("Import finished")
+  await expect(page.locator(".project-line")).toContainText("partial")
+  page.once("dialog", dialog => dialog.accept())
+  await page.getByRole("button", { name: "Remove lantern" }).click()
+  await expect(page.locator(".project-line")).toHaveCount(0)
+  await addPublicProject(page, selected.repo)
+  await expect(page.locator(".project-line")).toContainText("unqueried")
+  await openView(page, "Timeline")
+  await expect(page.getByText(fixtureSubject)).toHaveCount(0)
+})
+
+for (const failure of ["quota", "stale revision"]) {
+  test(`R3 failed draft replacement preserves edits after ${failure}`, async ({ page, context }) => {
+    await page.goto("/")
+    await openView(page, "Reports")
+    const generate = page.getByRole("button", { name: "Generate draft" })
+    await generate.click()
+    await expect(page.locator(".status")).toHaveText(saved)
+    await page.locator(".preview-label select").selectOption("txt")
+    if (failure === "quota") {
+      await page.evaluate(() => {
+        const write = Storage.prototype.setItem
+        Storage.prototype.setItem = function (key, value) {
+          if (key === "devrecall.workspace" && !sessionStorage.getItem("allow-save")) {
+            throw new DOMException("Fixture quota", "QuotaExceededError")
+          }
+          write.call(this, key, value)
+        }
+      })
+    } else {
+      const peer = await context.newPage()
+      await peer.goto("/", { waitUntil: "networkidle" })
+      await peer.getByRole("button", { name: "Dark mode" }).click()
+      await expect(page.locator(".status")).toContainText("another tab")
+    }
+    const entry = page.locator(".entry").first()
+    await entry.getByRole("textbox").fill(editedNote)
+    await entry.getByRole("button", { name: "Save edit" }).click()
+    await expect(page.locator(".status")).toContainText("in memory")
+    await expect(page.locator(".preview")).toContainText(editedNote)
+    page.once("dialog", dialog => dialog.accept())
+    await generate.click()
+    await expect(page.locator(".status")).toContainText("previous draft")
+    await expect(page.locator(".preview")).toContainText(editedNote)
+    const download = page.waitForEvent("download")
+    await page.getByRole("button", { name: "Download TXT" }).click()
+    expect(await readFile(await (await download).path(), "utf8")).toContain(editedNote)
+    expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).not.toContain(editedNote)
+    if (failure === "quota") {
+      await page.evaluate(() => sessionStorage.setItem("allow-save", "yes"))
+      page.once("dialog", dialog => dialog.accept())
+      await generate.click()
+      await expect(page.locator(".status")).toHaveText(saved)
+      await expect(page.locator(".preview")).not.toContainText(editedNote)
+    }
+  })
+}

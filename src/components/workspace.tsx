@@ -1,9 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { ArrowDown, ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, CircleHelp, Clock3, Code2, Copy, FileText, GitBranch, GitCommitHorizontal, LayoutList, Moon, Plus, Search, Settings, Sun, Trash2 } from "lucide-react"
 import { Button } from "./button"
-import { branch, categories, day, emptyCoverage, formats, importSchema, kinds, localDay, noteSchema, notesToRows, owner, repo, requestSchema, weekOf, windowFor, zone, type ImportRequest, type ImportResult, type Row } from "../lib/activity"
+import { branch, categories, day, emptyCoverage, formats, importSchema, kinds, localDay, noteSchema, notesToRows, owner, repo, requestSchema, weekOf, windowFor, zone, type ImportRequest, type ImportResult, type Project, type Row } from "../lib/activity"
 import { demoEnd, demoRows, demoStart } from "../lib/demo"
 import { buildDraft, coverageText, serialize, type Draft, type ReportScope } from "../lib/report"
 import { clear, defaults, isWorkspaceStorage, load, save, type LocalWorkspace, type Saved } from "../lib/storage"
@@ -12,6 +12,7 @@ const navigation = [
   ["Timeline", LayoutList], ["Reports", FileText], ["Projects", GitBranch], ["Settings", Settings],
 ] as const
 type View = typeof navigation[number][0]
+type SaveMode = "optimistic" | "replace-draft"
 type Snapshot =
   | { result: ImportResult; error?: never }
   | { result?: never; error: string; request: ImportRequest }
@@ -30,11 +31,19 @@ const errorText: Record<string, string> = {
 }
 
 export function Workspace() {
+  // Remount on clear so transient fields, open editors and pending work reset together.
+  const [session, setSession] = useState(0)
+  const reset = useCallback(() => setSession(current => current + 1), [])
+  return <WorkspaceSession key={session} cleared={session > 0} onClear={reset} />
+}
+
+function WorkspaceSession({ cleared, onClear }: { cleared: boolean; onClear: () => void }) {
   const [saved, setSaved] = useState<Saved>(defaults)
   const savedRef = useRef(saved)
   const writing = useRef(false)
+  const pendingSave = useRef<AbortController | null>(null)
   const [view, setView] = useState<View>("Timeline")
-  const [status, setStatus] = useState("")
+  const [status, setStatus] = useState(cleared ? "Local data cleared." : "")
   const [busy, setBusy] = useState(false)
   const controller = useRef<AbortController | null>(null)
   const [snapshots, setSnapshots] = useState<Record<string, Snapshot>>({})
@@ -65,67 +74,89 @@ export function Workspace() {
       } catch { setStatus("Saved data could not be read. You can work in memory or clear local data in Settings.") }
     }, 0)
     function onStorage(event: StorageEvent) {
-      if (isWorkspaceStorage(event)) setStatus("Saved data changed in another tab. Reload before saving again.")
+      if (!isWorkspaceStorage(event) || event.storageArea !== localStorage) return
+      if (event.newValue === null) onClear()
+      else setStatus("Saved data changed in another tab. Reload before saving again.")
     }
     window.addEventListener("storage", onStorage)
-    return () => { window.clearTimeout(timer); window.removeEventListener("storage", onStorage); controller.current?.abort() }
-  }, [])
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener("storage", onStorage)
+      controller.current?.abort()
+      pendingSave.current?.abort()
+    }
+  }, [onClear])
 
-  async function change(update: (current: Saved) => Saved) {
+  async function change(update: (current: Saved) => Saved, mode: SaveMode = "optimistic") {
     if (writing.current) { setStatus("A save is in progress. Try again in a moment."); return false }
     writing.current = true
     const next = update(savedRef.current)
-    savedRef.current = next
-    setSaved(next)
+    if (mode === "optimistic") {
+      savedRef.current = next
+      setSaved(next)
+    }
+    pendingSave.current = new AbortController()
     try {
-      const stored = await save(next)
+      const stored = await save(next, pendingSave.current.signal)
       savedRef.current = stored
       setSaved(stored)
       setStatus("Saved on this device.")
       return true
     } catch {
-      setStatus("Changes are in memory. Browser storage is unavailable or changed in another tab. Export your work before reloading.")
+      setStatus(mode === "replace-draft"
+        ? "Could not save the replacement. Your previous draft is still available. Export it before reloading or free up space and try again."
+        : "Changes are in memory. Browser storage is unavailable or changed in another tab. Export your work before reloading.")
       return false
-    } finally { writing.current = false }
+    } finally { writing.current = false; pendingSave.current = null }
   }
-  const updateWorkspace = (update: (current: LocalWorkspace) => LocalWorkspace) =>
-    change(current => ({ ...current, [current.mode]: update(current[current.mode]) }))
+  const updateWorkspace = (update: (current: LocalWorkspace) => LocalWorkspace, mode?: SaveMode) =>
+    change(current => ({ ...current, [current.mode]: update(current[current.mode]) }), mode)
+
+  function snapshotFor(project: Project, start: string, end: string): Snapshot | undefined {
+    const snapshot = snapshots[project.key]
+    if (!snapshot) return
+    const scope = snapshot.result ? snapshot.result.scope : snapshot.request
+    if (scope.branch !== project.branch || scope.timeZone !== saved.timeZone ||
+        scope.author.toLowerCase() !== workspace.author.toLowerCase()) return
+    // Only a successful import can also describe a narrower period.
+    const applies = snapshot.result
+      ? scope.start <= start && scope.end >= end
+      : scope.start === start && scope.end === end
+    return applies ? snapshot : undefined
+  }
 
   function scopeProjects(start: string, end: string, selected = ""): ReportScope["projects"] {
     return workspace.projects.filter(project => !selected || selected === project.key).map(project => {
-      const snapshot = snapshots[project.key]
-      const result = snapshot?.result
-      const scope = result ? result.scope : snapshot?.request
-      const matches = scope && scope.branch === project.branch && scope.timeZone === saved.timeZone &&
-        scope.author.toLowerCase() === workspace.author.toLowerCase()
       const details = { key: project.key, name: project.repo, branch: project.branch }
       if (demo) {
         const coverage = start >= demoStart && end <= demoEnd
           ? emptyCoverage("complete") : emptyCoverage("partial", "outside demo fixture")
         return { ...details, coverage }
       }
-      if (matches && result && scope.start <= start && scope.end >= end) {
-        return { ...details, head: result.scope.head, coverage: result.coverage }
+      const snapshot = snapshotFor(project, start, end)
+      if (snapshot?.result) {
+        return { ...details, head: snapshot.result.scope.head, coverage: snapshot.result.coverage }
       }
-      if (matches && snapshot.error && scope.start === start && scope.end === end) {
+      if (snapshot?.error) {
         return { ...details, coverage: emptyCoverage("unavailable", snapshot.error.slice(0, 80)) }
       }
       return { ...details, coverage: emptyCoverage("unqueried", "import this scope") }
     })
   }
 
-  const commits: Row[] = demo ? demoRows : workspace.projects.flatMap(project => {
-    const result = snapshots[project.key]?.result
-    if (!result || result.scope.branch !== project.branch || result.scope.author.toLowerCase() !== workspace.author.toLowerCase() ||
-      result.scope.timeZone !== saved.timeZone) return []
-    return result.activity.map(record => ({
-      id: `${result.scope.repoId}:${record.sha}`, project: project.key, day: localDay(record.committedAt, saved.timeZone),
-      category: record.category, text: record.subject || "No subject", flags: record.flags,
-      source: { type: "git", owner: result.scope.owner, repo: result.scope.repo, sha: record.sha },
-    }))
-  })
-  const allRows = [...commits, ...notesToRows(workspace.notes)]
-  const scopedRows = allRows.filter(row => row.day >= workspace.start && row.day <= workspace.end)
+  function rowsFor(start: string, end: string): Row[] {
+    const commits: Row[] = demo ? demoRows : workspace.projects.flatMap(project => {
+      const result = snapshotFor(project, start, end)?.result
+      if (!result) return []
+      return result.activity.map(record => ({
+        id: `${result.scope.repoId}:${record.sha}`, project: project.key, day: localDay(record.committedAt, saved.timeZone),
+        category: record.category, text: record.subject || "No subject", flags: record.flags,
+        source: { type: "git", owner: result.scope.owner, repo: result.scope.repo, sha: record.sha },
+      }))
+    })
+    return [...commits, ...notesToRows(workspace.notes)].filter(row => row.day >= start && row.day <= end)
+  }
+  const scopedRows = rowsFor(workspace.start, workspace.end)
   const rows = scopedRows.filter(row => (!projectFilter || row.project === projectFilter) &&
     (!category || category === row.category) && (!dateFilter || row.day === dateFilter) &&
     (!query.trim() || row.text.toLowerCase().includes(query.trim().toLowerCase())))
@@ -245,7 +276,8 @@ export function Workspace() {
     if (draft && !window.confirm("Replace the current saved draft, including its edits?")) return
     const scope: ReportScope = { start, end, timeZone: demo ? "UTC" : saved.timeZone, weekStart: saved.weekStart,
       author: workspace.author || "Author not selected", projects: scopeProjects(start, end, reportProject) }
-    void updateWorkspace(current => ({ ...current, draft: buildDraft(format, scope, allRows, demo) }))
+    void updateWorkspace(current => ({ ...current, draft: buildDraft(format, scope, rowsFor(start, end), demo) }),
+      draft ? "replace-draft" : "optimistic")
   }
 
   function download(kind: "md" | "txt" | "csv") {
@@ -378,6 +410,12 @@ export function Workspace() {
                 }}><input aria-label={`Branch for ${project.repo}`} name="branch" defaultValue={project.branch} required disabled={busy} /><Button disabled={busy}>Save branch</Button></form>
                   <Button aria-label={`Remove ${project.repo}`} disabled={busy} onClick={() => {
                     if (!window.confirm("Remove this project? Existing local notes and draft sources are retained.")) return
+                    if (writing.current) { setStatus("A save is in progress. Try again in a moment."); return }
+                    setSnapshots(current => {
+                      const remaining = { ...current }
+                      delete remaining[project.key]
+                      return remaining
+                    })
                     void updateWorkspace(current => ({ ...current, projects: current.projects.filter(item => item.key !== project.key) }))
                     setProjectFilter(""); setReportProject("")
                   }}><Trash2 size={16} /></Button></>}
@@ -437,7 +475,7 @@ export function Workspace() {
               if (!window.confirm("Clear DevRecall data from this browser and restore the demo?")) return
               controller.current?.abort()
               writing.current = true
-              try { const fresh = await clear(); savedRef.current = fresh; setSaved(fresh); setSnapshots({}); setView("Timeline"); setStatus("Local data cleared.") }
+              try { await clear(); onClear() }
               catch { setStatus("Browser storage could not be cleared.") }
               finally { writing.current = false }
             }}><Trash2 size={16} /> Clear local data</Button>

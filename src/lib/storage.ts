@@ -29,14 +29,14 @@ export function load(): Saved {
   return raw === null ? defaults() : storageSchema.parse(JSON.parse(raw))
 }
 
-export async function save(next: Saved) {
+export async function save(next: Saved, signal?: AbortSignal) {
   const write = () => {
     if (load().revision !== next.revision) throw new Error("Saved data changed in another tab. Reload to use the latest data.")
     const saved = storageSchema.parse({ ...next, revision: crypto.randomUUID() })
     localStorage.setItem(key, JSON.stringify(saved))
     return saved
   }
-  return navigator.locks ? navigator.locks.request(key, write) : write()
+  return navigator.locks ? navigator.locks.request(key, { signal }, write) : write()
 }
 
 export async function clear() {
