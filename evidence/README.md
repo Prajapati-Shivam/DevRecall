@@ -7,7 +7,8 @@ Each lifecycle stage gets its own record. The record includes the original promp
 | 1. Understand | [Stage evidence](01-understand.md) · [Requirements](../docs/01-understand.md) · `751e50f` |
 | 2. Plan | [Stage evidence](02-plan.md) · [Architecture](../docs/02-architecture.md) · [Implementation plan](../docs/implementation-plan.md) · `835edce` |
 | 3. Build | [Stage evidence](03-build.md) · [Local setup](../README.md) · `7e61038` |
-| 4. Test | [Stage evidence](04-test.md) · [Acceptance matrix](../docs/04-test-plan.md) · [Defects](../docs/defects.md) |
+| 4. Test | [Stage evidence](04-test.md) · [Acceptance matrix](../docs/04-test-plan.md) · [Defects](../docs/defects.md) · `62c493f` |
+| 5. Debug | [Stage evidence](05-debug.md) · [Debugging report](../docs/05-debugging-report.md) · `60335f7`, `8299a2e`, `ad4d189` |
 
 ## Collecting artifacts
 

@@ -1,0 +1,28 @@
+Stage 5 · Pre-fix output excerpts
+
+npm.cmd test -- tests/github.test.ts -t "headerless secondary"
+Exit status 1
+ FAIL  tests/github.test.ts > GitHub adapter > aligns headerless secondary rate limiting with the retry guidance
+-   "code": "rate_limit",
+-   "retryAfterSeconds": 60,
+-   "status": 429,
++   "code": "branch_unavailable",
++   "retryAfterSeconds": undefined,
++   "status": 404,
+      Tests  1 failed | 30 skipped (31)
+
+$env:PLAYWRIGHT_CHANNEL='chrome'
+$env:NEXT_TELEMETRY_DISABLED='1'
+npm.cmd run test:e2e -- -g "inspecting a|failed import coverage"
+Exit status 1
+  x  1 tests\e2e\workspace.spec.ts:265:1 › inspecting a demo source leaves unsaved report text out of the draft (12.4s)
+  x  2 tests\e2e\workspace.spec.ts:284:1 › inspecting a local note keeps the saved edit and the pending text separate (15.2s)
+  x  3 tests\e2e\workspace.spec.ts:304:1 › failed import coverage belongs to the requesting author only (14.7s)
+    Expected: "feat(export): add a clean Markdown download"
+    Received: "Pending wording for the fictional review."
+    - Saved wording
+    + - \[Manual note · User\-edited\] Still reviewing — Local note 75b5bb6c\-4fe7\-4d10\-a012\-3f72f38ef630 \(revision 1\)
+    Locator: getByText(/unqueried · import this scope/)
+    Expected: visible
+    Error: element(s) not found
+  3 failed
