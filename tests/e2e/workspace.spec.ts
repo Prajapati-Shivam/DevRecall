@@ -262,7 +262,7 @@ test("shows unavailable and empty coverage separately", async ({ page }) => {
   await expect(page.getByText("0 entries", { exact: true })).toBeVisible()
 })
 
-test("inspecting a demo source leaves unsaved report text out of the draft", async ({ page }) => {
+test("inspecting a demo source leaves unsaved report text out of the draft", async ({ page }, info) => {
   await page.goto("/")
   await openView(page, "Reports")
   await page.getByRole("button", { name: "Generate draft" }).click()
@@ -276,7 +276,29 @@ test("inspecting a demo source leaves unsaved report text out of the draft", asy
   await expect(page.locator(".preview")).not.toContainText(pending)
   await page.reload()
   await openView(page, "Reports")
+  await expect(entry.getByRole("textbox")).toBeVisible()
+  await capture(page, info, "source-reload")
   await expect(entry.getByRole("textbox")).toHaveValue(original)
+})
+
+test("inspecting a local note keeps the saved edit and the pending text separate", async ({ page }) => {
+  await page.goto("/")
+  await openView(page, "Reports")
+  await page.getByRole("button", { name: "Generate draft" }).click()
+  await expect(page.getByRole("status").filter({ hasText: saved })).toBeVisible()
+  const entry = page.locator(".entry").filter({ has: page.getByRole("button", { name: "Local note" }) }).first()
+  const text = entry.getByRole("textbox")
+  await text.fill("Saved wording")
+  await entry.getByRole("button", { name: "Save edit" }).click()
+  await expect(page.locator(".preview")).toContainText("Saved wording")
+  await text.fill("Still reviewing")
+  await entry.getByRole("button", { name: "Local note" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click()
+  await expect(text).toHaveValue("Still reviewing")
+  await expect(page.locator(".preview")).toContainText("Saved wording")
+  await page.reload()
+  await openView(page, "Reports")
+  await expect(text).toHaveValue("Saved wording")
 })
 
 test("failed import coverage belongs to the requesting author only", async ({ page }) => {

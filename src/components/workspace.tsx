@@ -255,10 +255,10 @@ export function Workspace() {
   function sourceControl(row: Row) {
     if (row.source.type === "git") return <a className="source" href={`https://github.com/${row.source.owner}/${row.source.repo}/commit/${row.source.sha}`}
       target="_blank" rel="noreferrer">Commit {row.source.sha.slice(0, 7)} <ArrowRight size={12} /></a>
-    if (row.source.type === "demo") return <button className="source" onClick={() => setInspection(row)}>Demo source <ArrowRight size={12} /></button>
+    if (row.source.type === "demo") return <button type="button" className="source" onClick={() => setInspection(row)}>Demo source <ArrowRight size={12} /></button>
     const source = row.source
     const note = workspace.notes.find(item => item.id === source.id)
-    return note ? <button className="source" onClick={() => showNote(note.id)}>Local note{note.revision !== source.revision ? " · Updated" : ""} <ArrowRight size={12} /></button> :
+    return note ? <button type="button" className="source" onClick={() => showNote(note.id)}>Local note{note.revision !== source.revision ? " · Updated" : ""} <ArrowRight size={12} /></button> :
       <span className="muted">Local note unavailable</span>
   }
 
