@@ -1,0 +1,129 @@
+Stage 7 · Clean release validation output · workspace path redacted
+
+npm.cmd ci --no-audit --no-fund
+Initial exit 1
+npm error code EPERM
+npm error syscall stat
+npm error The operation was rejected by your operating system.
+Retry exit 0
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 477 packages in 3m
+
+Clean archive validation · NEXT_TELEMETRY_DISABLED=1 · PLAYWRIGHT_CHANNEL=chrome
+v24.11.1
+11.7.0
+npm.cmd run lint
+
+> devrecall@0.1.0 lint
+> eslint .
+
+Exit status 0
+npm.cmd test
+
+> devrecall@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 [workspace]/.local/stage07-clean
+
+
+ Test Files  4 passed (4)
+      Tests  64 passed (64)
+   Start at  17:47:36
+   Duration  4.32s (transform 1.08s, setup 0ms, import 4.33s, tests 1.05s, environment 1ms)
+
+Exit status 0
+npm.cmd run build
+
+> devrecall@0.1.0 build
+> next build --webpack
+
+▲ Next.js 16.5.3 (webpack)
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of [workspace]\package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles:
+   * [workspace]\.local\stage07-clean\package-lock.json
+
+✓ Running next.config.ts took 353ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 111s
+  Running TypeScript ...
+  Finished TypeScript in 20.3s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/4) ...
+  Generating static pages using 3 workers (1/4)
+  Generating static pages using 3 workers (2/4)
+  Generating static pages using 3 workers (3/4)
+✓ Generating static pages using 3 workers (4/4) in 1000ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+└ ƒ /api/activity
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+Exit status 0
+npm.cmd run typecheck
+
+> devrecall@0.1.0 typecheck
+> tsc --noEmit
+
+Exit status 0
+npm.cmd run test:e2e
+
+> devrecall@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:11340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+[WebServer]  We detected multiple lockfiles and selected the directory of [workspace]\package-lock.json as the root directory.
+[WebServer]  To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+[WebServer]    See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+[WebServer]  Detected additional lockfiles:
+[WebServer]    * [workspace]\.local\stage07-clean\package-lock.json
+[WebServer]
+
+Running 15 tests using 1 worker
+
+(node:5804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\e2e\workspace.spec.ts:63:1 › keyboard and offline demo workflow at 360 px (7.0s)
+  ok  2 tests\e2e\workspace.spec.ts:105:1 › local notes survive reload, edit, delete and clear (6.3s)
+  ok  3 tests\e2e\workspace.spec.ts:140:1 › edits survive reload and canceled regeneration, and all downloads match preview (6.3s)
+  ok  4 tests\e2e\workspace.spec.ts:176:1 › malformed stored state preserves recovery instructions and allows reset (2.2s)
+  ok  5 tests\e2e\workspace.spec.ts:189:1 › public imports show loading, partial coverage, safe sources and distinct shared SHAs (9.9s)
+  ok  6 tests\e2e\workspace.spec.ts:246:1 › shows unavailable and empty coverage separately (9.1s)
+  ok  7 tests\e2e\workspace.spec.ts:265:1 › inspecting a demo source leaves unsaved report text out of the draft (5.8s)
+  ok  8 tests\e2e\workspace.spec.ts:284:1 › inspecting a local note keeps the saved edit and the pending text separate (4.6s)
+  ok  9 tests\e2e\workspace.spec.ts:304:1 › failed import coverage belongs to the requesting author only (4.5s)
+  ok 10 tests\e2e\workspace.spec.ts:326:1 › network failure applies only to the failed branch, timezone and date range (5.8s)
+  ok 11 tests\e2e\workspace.spec.ts:352:1 › R1 clearing data resets both tabs, open editors and private filters (6.6s)
+  ok 12 tests\e2e\workspace.spec.ts:389:1 › R2 timeline and reports require an import covering the requested period (5.2s)
+  ok 13 tests\e2e\workspace.spec.ts:441:1 › R2 re-adding a removed repository requires a fresh import (4.5s)
+  ok 14 tests\e2e\workspace.spec.ts:458:3 › R3 failed draft replacement preserves edits after quota (3.6s)
+  ok 15 tests\e2e\workspace.spec.ts:458:3 › R3 failed draft replacement preserves edits after stale revision (4.3s)
+
+  15 passed (1.8m)
+Exit status 0
+
+node ../test-live.cjs · isolated local production server
+Early run exit 1
+Local production server exited
+After build exit 0
+Live scope: Prajapati-Shivam/DevRecall, branch main, author Prajapati-Shivam, 2026-12-17 through 2026-12-23 UTC
+PASS live route HTTP 200, coverage complete, pages 1, matches 13, unlinked 0, reasons none
+
+Vercel CLI authentication check
+npx.cmd --yes vercel@latest whoami
+Exit 1
+> Logged out.

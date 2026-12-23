@@ -10,6 +10,7 @@ Each lifecycle stage gets its own record. The record includes the original promp
 | 4. Test | [Stage evidence](04-test.md) · [Acceptance matrix](../docs/04-test-plan.md) · [Defects](../docs/defects.md) · `62c493f` |
 | 5. Debug | [Stage evidence](05-debug.md) · [Debugging report](../docs/05-debugging-report.md) · `60335f7`, `8299a2e`, `ad4d189`, `c6ea262` |
 | 6. Review | [Stage evidence](06-review.md) · [Release review](../docs/06-code-review.md) · `0d50381`, `0c7b69d`, `8fb8b73` |
+| 7. Deploy | [Stage evidence](07-deploy.md) · [Deployment guide](../docs/07-deployment.md) · `972b28b` |
 
 ## Collecting artifacts
 
