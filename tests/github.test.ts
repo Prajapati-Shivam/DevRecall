@@ -146,6 +146,23 @@ describe("GitHub adapter", () => {
     expect(calls).toHaveLength(4)
   })
 
+  it("keeps earlier pages and pauses on a secondary limit with primary quota remaining", async () => {
+    const limited = Response.json({ message: "You have exceeded a secondary rate limit. Please wait." },
+      { status: 403, headers: { "x-ratelimit-remaining": "10" } })
+    const { result } = run([...publicLookup(), Response.json([rawCommit(1)], { headers: { Link: mockedNextPage } }), limited])
+    await expect(result).resolves.toMatchObject({
+      activity: [{ sha: fixtureSha(1) }],
+      coverage: { state: "partial", reasons: ["rate_limit"], retryAfterSeconds: 60, matched: 1 },
+    })
+  })
+
+  it.each(["", "Forbidden", JSON.stringify({ message: "Resource not accessible" })])(
+    "keeps unrelated 403 responses unavailable (%j)", async body => {
+      const { result } = run([new Response(body, { status: 403 })])
+      await expect(result).rejects.toMatchObject({ status: 404, code: "repository_unavailable" })
+    },
+  )
+
   it("rejects a malformed first page and limits decoded response size", async () => {
     await expect(run([...publicLookup(), Response.json({ records: [] })]).result).rejects.toMatchObject({ status: 502 })
     await expect(run([...publicLookup(), new Response("a".repeat(2 * 1024 * 1024 + 1))]).result)

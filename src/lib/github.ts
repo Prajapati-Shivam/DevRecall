@@ -40,6 +40,22 @@ async function jsonBody(response: Response) {
   }
 }
 
+async function isRateLimited(response: Response) {
+  if (response.status === 429) return true
+  if (response.status !== 403) return false
+  if (response.headers.has("retry-after") || response.headers.get("x-ratelimit-remaining") === "0") return true
+  if (!response.body) return false
+
+  // GitHub can signal a secondary limit in the message alone.
+  try {
+    const body = z.object({ message: z.string() }).safeParse(await jsonBody(response))
+    return body.success && /\bsecondary rate limit\b/i.test(body.data.message)
+  } catch (error) {
+    if (error instanceof SyntaxError) return false
+    throw error
+  }
+}
+
 export async function importActivity(input: ImportRequest, signal: AbortSignal, fetcher = fetch): Promise<ImportResult> {
   const { start, end, timeZone } = input
   let bounds: ReturnType<typeof windowFor>
@@ -57,8 +73,7 @@ export async function importActivity(input: ImportRequest, signal: AbortSignal, 
         cache: "no-store", redirect: "manual", signal: timeout,
         headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10", "User-Agent": "DevRecall" },
       })
-      if (response.status === 429 || (response.status === 403 && (response.headers.has("retry-after") ||
-          response.headers.get("x-ratelimit-remaining") === "0"))) throw new ImportError(429, "rate_limit", delay(response.headers))
+      if (await isRateLimited(response)) throw new ImportError(429, "rate_limit", delay(response.headers))
       if (response.status >= 300 && response.status < 400) throw new ImportError(409, "selection_changed")
       if (response.status === 404 || response.status === 403) throw new ImportError(404, missing)
       if (response.status === 409) {
