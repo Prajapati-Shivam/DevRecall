@@ -6,3 +6,4 @@ test-results/
 playwright-report/
 .env*
 .local/
+/DevRecall_Codex_Lifecycle_Prompts.md
