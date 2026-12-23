@@ -1,0 +1,139 @@
+Stage 6 · Pre-fix application at 0d50381 · selected Playwright output
+$env:PLAYWRIGHT_CHANNEL='chrome'; $env:NEXT_TELEMETRY_DISABLED='1'; npm.cmd run test:e2e -- -g "R[123] "
+Exit status 1
+Running 5 tests using 1 worker
+  x  1 tests\e2e\workspace.spec.ts:352:1 › R1 clearing data resets both tabs, open editors and private filters (10.3s)
+  x  2 tests\e2e\workspace.spec.ts:388:1 › R2 timeline and reports require an import covering the requested period (10.0s)
+  x  3 tests\e2e\workspace.spec.ts:440:1 › R2 re-adding a removed repository requires a fresh import (12.5s)
+  x  4 tests\e2e\workspace.spec.ts:457:3 › R3 failed draft replacement preserves edits after quota (8.9s)
+  x  5 tests\e2e\workspace.spec.ts:457:3 › R3 failed draft replacement preserves edits after stale revision (9.5s)
+    - Recorded the fictional accessibility review.
+    + - \[Demo commit · User\-edited\] Recorded the fictional accessibility review\. — Demo fixture demo\-08
+    - \[Demo commit · User\-edited\] Recorded the fictional accessibility review\. — Demo fixture demo\-08
+    Expected substring: not "0000000000000000000000000000000000000001"
+    Expected substring: "unqueried"
+    Received string:    "fictional-lab/lanternfeature/export · partial · page limit · 0000000Save branch"
+    - Recorded the fictional accessibility review.
+    + - \[Demo commit · User\-edited\] Recorded the fictional accessibility review\. — Demo fixture demo\-08
+    - \[Demo commit · User\-edited\] Recorded the fictional accessibility review\. — Demo fixture demo\-08
+    - Recorded the fictional accessibility review.
+    + - \[Demo commit · User\-edited\] Recorded the fictional accessibility review\. — Demo fixture demo\-08
+    - \[Demo commit · User\-edited\] Recorded the fictional accessibility review\. — Demo fixture demo\-08
+  5 failed
+
+R2 failed both scope checks. R1 and both R3 checks stopped early because the fixture used
+plain punctuation in a Markdown preview. Their original behavior was independently
+observed in 06-observations.log for clearing and quota loss. The tests now select plain
+text before comparing the edit. The stale revision scenario extends the original checks.
+
+Stage 6 · Approved changes · post-fix command output excerpts
+
+$env:PLAYWRIGHT_CHANNEL='chrome'; $env:NEXT_TELEMETRY_DISABLED='1'; npm.cmd run test:e2e
+Exit status 1
+> devrecall@0.1.0 test:e2e
+> playwright test
+Running 15 tests using 1 worker
+  ok  1 tests\e2e\workspace.spec.ts:63:1 › keyboard and offline demo workflow at 360 px (5.2s)
+  ok  2 tests\e2e\workspace.spec.ts:105:1 › local notes survive reload, edit, delete and clear (6.3s)
+  ok  3 tests\e2e\workspace.spec.ts:140:1 › edits survive reload and canceled regeneration, and all downloads match preview (4.3s)
+  ok  4 tests\e2e\workspace.spec.ts:176:1 › malformed stored state preserves recovery instructions and allows reset (1.9s)
+  ok  5 tests\e2e\workspace.spec.ts:189:1 › public imports show loading, partial coverage, safe sources and distinct shared SHAs (4.5s)
+  ok  6 tests\e2e\workspace.spec.ts:246:1 › shows unavailable and empty coverage separately (3.2s)
+  ok  7 tests\e2e\workspace.spec.ts:265:1 › inspecting a demo source leaves unsaved report text out of the draft (3.1s)
+  ok  8 tests\e2e\workspace.spec.ts:284:1 › inspecting a local note keeps the saved edit and the pending text separate (3.2s)
+  ok  9 tests\e2e\workspace.spec.ts:304:1 › failed import coverage belongs to the requesting author only (4.1s)
+  ok 10 tests\e2e\workspace.spec.ts:326:1 › network failure applies only to the failed branch, timezone and date range (3.7s)
+  x  11 tests\e2e\workspace.spec.ts:352:1 › R1 clearing data resets both tabs, open editors and private filters (30.3s)
+  ok 12 tests\e2e\workspace.spec.ts:389:1 › R2 timeline and reports require an import covering the requested period (4.8s)
+  ok 13 tests\e2e\workspace.spec.ts:441:1 › R2 re-adding a removed repository requires a fresh import (2.4s)
+  ok 14 tests\e2e\workspace.spec.ts:458:3 › R3 failed draft replacement preserves edits after quota (2.0s)
+  ok 15 tests\e2e\workspace.spec.ts:458:3 › R3 failed draft replacement preserves edits after stale revision (2.8s)
+    Error: locator.fill: Test timeout of 30000ms exceeded.
+      - waiting for getByRole('dialog').getByLabel('Note', { exact: true })
+  1 failed
+  14 passed (1.6m)
+
+$env:PLAYWRIGHT_CHANNEL='chrome'; $env:NEXT_TELEMETRY_DISABLED='1'; npm.cmd run test:e2e -- -g "R1 clearing"
+Exit status 0
+> devrecall@0.1.0 test:e2e
+> playwright test -g R1 clearing
+Running 1 test using 1 worker
+  ok 1 tests\e2e\workspace.spec.ts:352:1 › R1 clearing data resets both tabs, open editors and private filters (5.1s)
+  1 passed (11.2s)
+
+$env:NEXT_TELEMETRY_DISABLED='1'; npm.cmd run build
+Exit status 0
+> devrecall@0.1.0 build
+> next build --webpack
+▲ Next.js 16.5.3 (webpack)
+✓ Compiled successfully in 14.1s
+✓ Generating static pages using 3 workers (4/4) in 1018ms
+
+npm.cmd run typecheck
+Exit status 0
+> devrecall@0.1.0 typecheck
+> tsc --noEmit
+
+npm.cmd run lint
+Exit status 0
+> devrecall@0.1.0 lint
+> eslint .
+
+npm.cmd test
+Exit status 0
+> devrecall@0.1.0 test
+> vitest run
+ Test Files  4 passed (4)
+      Tests  64 passed (64)
+
+npm.cmd audit --json
+Exit status 0
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {},
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 99,
+      "dev": 433,
+      "optional": 117,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 580
+    }
+  }
+}
+
+node .local/test-live.cjs
+Exit status 0
+Live scope: Prajapati-Shivam/DevRecall, branch main, author Prajapati-Shivam, 2026-12-16 through 2026-12-22 UTC
+PASS live route HTTP 200, coverage complete, pages 1, matches 4, unlinked 0, reasons none
+
+$env:PLAYWRIGHT_CHANNEL='chrome'; $env:NEXT_TELEMETRY_DISABLED='1'; npm.cmd run test:e2e
+Exit status 0
+> devrecall@0.1.0 test:e2e
+> playwright test
+Running 15 tests using 1 worker
+  ok  1 tests\e2e\workspace.spec.ts:63:1 › keyboard and offline demo workflow at 360 px (4.3s)
+  ok  2 tests\e2e\workspace.spec.ts:105:1 › local notes survive reload, edit, delete and clear (5.4s)
+  ok  3 tests\e2e\workspace.spec.ts:140:1 › edits survive reload and canceled regeneration, and all downloads match preview (3.4s)
+  ok  4 tests\e2e\workspace.spec.ts:176:1 › malformed stored state preserves recovery instructions and allows reset (1.6s)
+  ok  5 tests\e2e\workspace.spec.ts:189:1 › public imports show loading, partial coverage, safe sources and distinct shared SHAs (4.0s)
+  ok  6 tests\e2e\workspace.spec.ts:246:1 › shows unavailable and empty coverage separately (2.6s)
+  ok  7 tests\e2e\workspace.spec.ts:265:1 › inspecting a demo source leaves unsaved report text out of the draft (2.5s)
+  ok  8 tests\e2e\workspace.spec.ts:284:1 › inspecting a local note keeps the saved edit and the pending text separate (3.0s)
+  ok  9 tests\e2e\workspace.spec.ts:304:1 › failed import coverage belongs to the requesting author only (3.7s)
+  ok 10 tests\e2e\workspace.spec.ts:326:1 › network failure applies only to the failed branch, timezone and date range (3.0s)
+  ok 11 tests\e2e\workspace.spec.ts:352:1 › R1 clearing data resets both tabs, open editors and private filters (5.0s)
+  ok 12 tests\e2e\workspace.spec.ts:389:1 › R2 timeline and reports require an import covering the requested period (9.0s)
+  ok 13 tests\e2e\workspace.spec.ts:441:1 › R2 re-adding a removed repository requires a fresh import (2.9s)
+  ok 14 tests\e2e\workspace.spec.ts:458:3 › R3 failed draft replacement preserves edits after quota (2.4s)
+  ok 15 tests\e2e\workspace.spec.ts:458:3 › R3 failed draft replacement preserves edits after stale revision (3.0s)
+  15 passed (1.1m)

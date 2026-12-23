@@ -29,11 +29,42 @@ Two one-off `node --input-type=module` checks read scripts from standard input. 
 
 The probes used isolated browser data and no live GitHub requests. No other browsers, assistive technologies, real spreadsheets, deployment controls, peak-load profiling or live throttling were tested. No code coverage percentage was measured.
 
-## Approval and files
+## Approval and implementation
 
-Approval for product changes is pending. No fixes have been approved, rejected or implemented. Regression additions and post-fix validation have not run. The review preserves the existing source, tests and dependencies.
+The user approved the recommended R1–R3 changes and regression tests. R4–R5 are deferred, R6–R7 remain risks and the optional improvements are outside this approval. No further stage was started. The [updated review](../docs/06-code-review.md) links to the implementation and checks. Use `git show 8fb8b73` for the product and test diff.
 
-This checkpoint adds the review, this stage record, both linked logs and the demo screenshot, and updates the [evidence index](README.md). Suggested commit — `docs: record Stage 6 release review and verified findings`.
+- Changed `src/components/workspace.tsx` and `src/lib/storage.ts`. A fresh workspace session resets transient UI and cancels queued work. A shared scope check keeps rows aligned with reported coverage. Replacement drafts become active only after successful storage. Initial drafts and explicit edits can still be used in memory.
+- Added five regression cases in `tests/e2e/workspace.spec.ts`. The [peer tab after clearing](screenshots/06-cleared-peer.png) shows the demo report builder without the earlier draft.
+- Updated this record, the review and the [evidence index](README.md). The [regression log](logs/06-regressions.log) includes diagnostic excerpts and final results.
+- Per the user's additional instruction, `git ls-tree` and `git log` confirmed `AGENTS.md` was committed in `751e50f`. Its pre-existing local Next.js additions remain unstaged. Only the untracked lifecycle prompt file was added to `.gitignore` in `0c7b69d`. `git check-ignore -v DevRecall_Codex_Lifecycle_Prompts.md` passed with exit 0.
+
+### Validation after approval
+
+The first filtered Chrome run on the previous build exited 1. Both R2 assertions caught the stale data. Three checks compared plain text to Markdown with escaped punctuation and stopped before testing clear or replacement. I switched these to the plain-text preview. The [initial review observations](logs/06-observations.log) independently established the clear and quota failures.
+
+The first complete post-fix Chrome run exited 1 with 14 passed and one timeout locating the note field. Selecting its accessible textbox role and name resolved that test setup problem. The isolated rerun passed, then the full suite passed. No product changes were needed for either test correction.
+
+| Final check | Result | Exit |
+| --- | --- | --- |
+| `npm.cmd run lint` and `npm.cmd run typecheck` | Passed | 0 each |
+| `npm.cmd test` | Passed · 64 of 64 | 0 |
+| `npm.cmd run build` | Passed · Next 16.5.3, webpack | 0 |
+| `npm.cmd run test:e2e` | Passed · 15 of 15 in Chrome, no retries | 0 |
+| `npm.cmd audit --json` | Passed · zero reported advisories | 0 |
+| `node .local/test-live.cjs` | Passed · approved public DevRecall project, owner as author, main, December 16–22 UTC. HTTP 200, four matches on one page, complete coverage and zero unlinked records. | 0 |
+
+The live smoke helper is local to this workspace. The additional cross-tab tests used Chrome with shared local storage. Existing external copies cannot be cleared by the app. In-memory edits remain vulnerable to reload. The original browser and deployment limitations still apply.
+
+Suggested evidence commit — `docs: record approved Stage 6 fixes and validation`.
+
+### Follow-up prompt
+
+```text
+Apply only the approved high-priority DevRecall review fixes.
+Avoid unrelated refactoring. Add relevant regression tests,
+run the full validation suite and update the review and stage
+evidence with actual results and remaining limitations.
+```
 
 ## Original prompt
 

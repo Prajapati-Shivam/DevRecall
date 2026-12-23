@@ -1,5 +1,19 @@
 # Stage 6 — Release review
 
+## Approved changes and verification
+
+The fixes are in `8fb8b73`. The user approved the recommended R1–R3 fixes and regression tests after the review checkpoint `0d50381`. R4 and R5 remain open. R6 and R7 remain risks. No other fixes were approved. The original findings below describe the pre-fix application at `c6ea262`. Original line references apply to that commit.
+
+| Issue | Implementation | Checks |
+| --- | --- | --- |
+| R1 | [Reset the workspace session](../src/components/workspace.tsx#L33) on local clear or a peer deletion event. Unmounting cancels imports and [pending saves](../src/lib/storage.ts#L32). Ordinary updates still warn about conflicts. | [Two tabs](../tests/e2e/workspace.spec.ts#L352) start with a saved correction and an open note editor. Clearing removes search, editor, preview and sharing controls. The unrelated key survives. [After clearing](../evidence/screenshots/06-cleared-peer.png) |
+| R2 | [One snapshot check](../src/components/workspace.tsx#L115) controls coverage and rows for each period. [Project removal](../src/components/workspace.tsx#L414) drops cached imports. | [Scope and removal tests](../tests/e2e/workspace.spec.ts#L389) cover exact, wider, overlapping and narrower periods. The three preview formats omit stale commits, retain local notes and preserve heads and warnings for covered periods. |
+| R3 | [The save helper](../src/components/workspace.tsx#L90) waits for a [replacement draft](../src/components/workspace.tsx#L267) to persist before switching. First drafts and explicit edits still work in memory. | [Quota and conflict tests](../tests/e2e/workspace.spec.ts#L458) check preview and downloaded text. Retry succeeds after the simulated quota restriction is lifted. |
+
+All three high-severity findings passed regression checks. See the [validation record](../evidence/06-review.md) for commands, failures during test development and limitations. Clearing cannot revoke downloads or clipboard copies already made. Changes held only in memory must be exported before reload. Verify hosting controls before any public deployment.
+
+## Original release review
+
 **Hold release at `c6ea262`.** Three high-severity defects affect privacy, report accuracy and edit recovery. The existing suite passed. The [additional checks](../evidence/logs/06-observations.log) reproduced failures outside its coverage. File references below refer to the reviewed commit.
 
 ## High · Verified release blockers
