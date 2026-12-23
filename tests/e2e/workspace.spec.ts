@@ -301,7 +301,8 @@ test("inspecting a local note keeps the saved edit and the pending text separate
   await expect(text).toHaveValue("Saved wording")
 })
 
-test("failed import coverage belongs to the requesting author only", async ({ page }) => {
+test("failed import coverage belongs to the requesting author only", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1280, height: 1000 })
   await page.goto("/")
   await selectPublicProject(page)
   await page.route("**/api/activity", route => route.fulfill({ status: 504, json: { code: "timeout" } }))
@@ -311,5 +312,39 @@ test("failed import coverage belongs to the requesting author only", async ({ pa
   await page.getByRole("button", { name: "Save scope" }).click()
   await expect(page.getByRole("status").filter({ hasText: saved })).toBeVisible()
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).public.author, storageKey)).toBe("another-writer")
+  await capture(page, info, "author-change")
   await expect(page.getByText(/unqueried · import this scope/)).toBeVisible()
+  await openView(page, "Timeline")
+  await expect(page.locator(".coverage")).toContainText("unqueried")
+  await openView(page, "Reports")
+  await reportBuilder(page).getByRole("combobox").first().selectOption("Daily standup")
+  await page.getByRole("button", { name: "Generate draft" }).click()
+  await expect(page.locator(".preview")).toContainText("unqueried")
+  await expect(page.locator(".preview")).not.toContainText("timed out")
+})
+
+test("network failure applies only to the failed branch, timezone and date range", async ({ page }) => {
+  await page.goto("/")
+  await selectPublicProject(page)
+  await page.route("**/api/activity", route => route.abort())
+  const importButton = page.getByRole("button", { name: "Import saved scope" })
+  const coverage = page.locator(".project-line")
+  await importButton.click()
+  await expect(coverage).toContainText("unavailable")
+
+  await page.getByLabel("Branch for lantern").fill("main")
+  await page.getByRole("button", { name: "Save branch" }).click()
+  await expect(coverage).toContainText("unqueried")
+  await importButton.click()
+  await expect(coverage).toContainText("unavailable")
+
+  await page.getByLabel("Timezone", { exact: true }).fill("UTC")
+  await page.getByRole("button", { name: "Save scope" }).click()
+  await expect(coverage).toContainText("unqueried")
+  await importButton.click()
+  await expect(coverage).toContainText("unavailable")
+
+  await page.getByLabel("End date").fill("2026-03-09")
+  await page.getByRole("button", { name: "Save scope" }).click()
+  await expect(coverage).toContainText("unqueried")
 })

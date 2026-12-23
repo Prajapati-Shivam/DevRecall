@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { ArrowDown, ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, CircleHelp, Clock3, Code2, Copy, FileText, GitBranch, GitCommitHorizontal, LayoutList, Moon, Plus, Search, Settings, Sun, Trash2 } from "lucide-react"
 import { Button } from "./button"
-import { branch, categories, day, emptyCoverage, formats, importSchema, kinds, localDay, noteSchema, notesToRows, owner, repo, requestSchema, weekOf, windowFor, zone, type ImportResult, type Row } from "../lib/activity"
+import { branch, categories, day, emptyCoverage, formats, importSchema, kinds, localDay, noteSchema, notesToRows, owner, repo, requestSchema, weekOf, windowFor, zone, type ImportRequest, type ImportResult, type Row } from "../lib/activity"
 import { demoEnd, demoRows, demoStart } from "../lib/demo"
 import { buildDraft, coverageText, serialize, type Draft, type ReportScope } from "../lib/report"
 import { clear, defaults, isWorkspaceStorage, load, save, type LocalWorkspace, type Saved } from "../lib/storage"
@@ -12,7 +12,9 @@ const navigation = [
   ["Timeline", LayoutList], ["Reports", FileText], ["Projects", GitBranch], ["Settings", Settings],
 ] as const
 type View = typeof navigation[number][0]
-type Snapshot = { result?: ImportResult; error?: string }
+type Snapshot =
+  | { result: ImportResult; error?: never }
+  | { result?: never; error: string; request: ImportRequest }
 const displayDate = (value: string) => new Intl.DateTimeFormat("en-US", {
   weekday: "long", month: "long", day: "numeric", timeZone: "UTC",
 }).format(new Date(value + "T00:00:00Z"))
@@ -93,12 +95,22 @@ export function Workspace() {
     return workspace.projects.filter(project => !selected || selected === project.key).map(project => {
       const snapshot = snapshots[project.key]
       const result = snapshot?.result
-      const applies = result && result.scope.branch === project.branch && result.scope.author.toLowerCase() === workspace.author.toLowerCase() &&
-        result.scope.timeZone === saved.timeZone && result.scope.start <= start && result.scope.end >= end
-      return { key: project.key, name: project.repo, branch: project.branch, head: applies && !demo ? result.scope.head : undefined,
-        coverage: demo ? (start >= demoStart && end <= demoEnd ? emptyCoverage("complete") : emptyCoverage("partial", "outside demo fixture")) :
-          applies ? result.coverage : snapshot?.error ? emptyCoverage("unavailable", snapshot.error.slice(0, 80)) :
-            emptyCoverage("unqueried", "import this scope") }
+      const scope = result ? result.scope : snapshot?.request
+      const matches = scope && scope.branch === project.branch && scope.timeZone === saved.timeZone &&
+        scope.author.toLowerCase() === workspace.author.toLowerCase()
+      const details = { key: project.key, name: project.repo, branch: project.branch }
+      if (demo) {
+        const coverage = start >= demoStart && end <= demoEnd
+          ? emptyCoverage("complete") : emptyCoverage("partial", "outside demo fixture")
+        return { ...details, coverage }
+      }
+      if (matches && result && scope.start <= start && scope.end >= end) {
+        return { ...details, head: result.scope.head, coverage: result.coverage }
+      }
+      if (matches && snapshot.error && scope.start === start && scope.end === end) {
+        return { ...details, coverage: emptyCoverage("unavailable", snapshot.error.slice(0, 80)) }
+      }
+      return { ...details, coverage: emptyCoverage("unqueried", "import this scope") }
     })
   }
 
@@ -181,7 +193,7 @@ export function Workspace() {
           if (run.signal.aborted) break
           if (!response.ok) {
             const code = typeof payload.code === "string" ? payload.code : "upstream_failure"
-            incoming[key] = { error: errorText[code] ?? code.replaceAll("_", " ") }
+            incoming[key] = { request: parsed.data, error: errorText[code] ?? code.replaceAll("_", " ") }
             retryAfter = typeof payload.retryAfterSeconds === "number" ? payload.retryAfterSeconds : undefined
           } else {
             const result = importSchema.parse(payload)
@@ -191,7 +203,7 @@ export function Workspace() {
           }
         } catch {
           if (run.signal.aborted) break
-          incoming[key] = { error: errorText.upstream_failure }
+          incoming[key] = { request: parsed.data, error: errorText.upstream_failure }
         }
         setSnapshots({ ...incoming })
         if (retryAfter) break
