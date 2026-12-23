@@ -1,0 +1,18 @@
+Stage 7 · Hosted smoke · https://dev-recall-psi.vercel.app
+GitHub commit status: success (Vercel)
+Source: 97fabf6fd3b7550adf433ac9c4df672bdf44a1fd
+Vercel description: Deployment has completed
+HTTP 200 server=Vercel
+
+Headless Chrome and Playwright in a disposable, signed-out context
+Initial attempt exit 1: the fixture search also matched a demo note.
+Second attempt exit 1: demo and import passed, but the demo search hid the public rows.
+Final attempt exit 0
+PASS signed-out HTTPS 200 and fictional timeline filtering
+PASS fictional local note, weekly draft, explicit edit and TXT export matches preview
+Hosted import: {"http":200,"branch":"main","coverage":"complete","pages":1,"matches":15,"unlinked":0}
+PASS public import and hosted timeline shows linked results
+PASS browser-local test data cleared
+
+Public import scope: Prajapati-Shivam/DevRecall, main, Prajapati-Shivam, 2026-12-17 through 2026-12-23 UTC.
+Vercel firewall rule and runtime settings were not independently verified.

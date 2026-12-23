@@ -1,6 +1,6 @@
 # Stage 7 — Deployment
 
-Release preparation is available on GitHub `main` at `972b28b`. The clean local production build and tests passed. Vercel sign-in, hosting controls, deployment and hosted smoke testing are pending. [Verification details](../evidence/07-deploy.md)
+DevRecall is live at [dev-recall-psi.vercel.app](https://dev-recall-psi.vercel.app). Vercel reported a successful deployment for GitHub commit `97fabf6`. The signed-out production smoke passed, including the public import and report export. The hosting rate-limit rule still needs dashboard verification. [Verification details](../evidence/07-deploy.md)
 
 DevRecall targets Vercel's Next.js preset and Node.js 24. The repository pins the Node major in `package.json` and uses `npm ci` and `npm run build` through `vercel.json`. The build produces a static shell and a dynamic Node.js import endpoint. The endpoint declares a 25-second function limit and its GitHub adapter budgets 20 seconds per project. [Vercel Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) · [Function duration](https://vercel.com/docs/functions/configuring-functions/duration)
 

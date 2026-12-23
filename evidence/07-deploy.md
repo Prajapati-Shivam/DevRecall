@@ -20,7 +20,13 @@ The local build passed lint, 64 Vitest tests, production compilation, type check
 
 ## External release status
 
-[Public GitHub repository](https://github.com/Prajapati-Shivam/DevRecall) · `main` accepted release preparation commit `972b28b` with push exit 0. Vercel CLI authentication returned “Logged out” with exit 1. Vercel build, URL, hosting rate-limit verification and hosted smoke are pending account sign-in. The user's deployment approval is already recorded. The checkpoint was committed locally before pushing the evidence.
+[Public GitHub repository](https://github.com/Prajapati-Shivam/DevRecall) · `main` accepted release configuration `972b28b` and the local evidence checkpoint `97fabf6`. The user completed deployment manually in Vercel after the CLI reported that it was signed out.
+
+GitHub's Vercel status check reported success for `97fabf6`. The [production URL](https://dev-recall-psi.vercel.app) returned HTTP 200 in a signed-out context. [Vercel deployment record](https://vercel.com/prajapatishivams-projects/dev-recall/12GCGRrqWt4qavjKEV58uReKeN8d)
+
+The hosted smoke used Playwright with Chrome. It checked demo timeline filters, a fictional local note, draft generation and editing, and a TXT download that matched the preview. It then imported the approved public DevRecall repository for the repository owner on `main`, December 17–23 UTC. The endpoint returned 15 matching commits on one page with complete coverage and zero unlinked commits. The browser displayed and filtered the results, and the test cleared its local data.
+
+Two early runs stopped at timeline assertions. The first search also matched a demo note, so the rerun used category and date filters as well. The second required clearing the search text retained after switching workspaces. The final run passed. The Vercel firewall rule and selected hosted runtime still need dashboard verification. [Hosted log](logs/07-hosted-smoke.log) · [Hosted demo screenshot](screenshots/07-hosted-demo.png)
 
 Suggested checkpoint commit — `docs: record Stage 7 release verification and deployment status`.
 

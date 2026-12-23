@@ -2,6 +2,8 @@
 
 Preparing a standup or weekly update often means reconstructing a week from several Git histories and personal notes. DevRecall groups selected public commits and local notes into a searchable timeline and editable, source-linked drafts.
 
+[Open DevRecall](https://dev-recall-psi.vercel.app)
+
 - Filter activity by project, category, date or text.
 - Draft daily standups, weekly updates and timesheet descriptions. Inspect commit and note references and review your edits before sharing.
 - Copy plain text or download Markdown, plain text or CSV.
